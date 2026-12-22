@@ -1,6 +1,6 @@
 [package]
 name = "waverelay"
-version = "0.1.0"
+version = "0.2.0"
 edition = "2024"
 license = "GPL-3.0-only"
 description = "Relay Android audio to a desktop over ADB"
@@ -25,3 +25,6 @@ windows-sys = { version = "0.61", features = ["Win32_System_Console"] }
 
 [build-dependencies]
 tauri-build = "2"
+
+[patch.crates-io]
+cpal = { path = 'cpal' }

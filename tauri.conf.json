@@ -1,7 +1,7 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "WaveRelay",
-  "version": "0.1.0",
+  "productName": "WaveRelay Enhanced",
+  "version": "0.2.0",
   "identifier": "app.waverelay.desktop",
   "build": {
     "frontendDist": "src/ui"
@@ -11,7 +11,7 @@
     "windows": [
       {
         "label": "main",
-        "title": "WaveRelay",
+        "title": "WaveRelay Enhanced",
         "width": 360,
         "height": 640,
         "resizable": false,
