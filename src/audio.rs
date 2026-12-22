@@ -6,7 +6,7 @@ use std::sync::{
 use anyhow::{Context, Result, bail, ensure};
 use cpal::{
     Device, FromSample, SampleFormat, SizedSample, Stream, StreamConfig,
-    traits::{DeviceTrait, HostTrait, StreamTrait},
+    traits::{DeviceTrait, StreamTrait},
 };
 use ringbuf::{HeapCons, HeapProd, HeapRb, traits::*};
 
@@ -22,10 +22,7 @@ pub struct Playback {
 }
 
 impl Playback {
-    pub fn start(buffer_ms: u32, volume: Arc<AtomicU32>, stop: Arc<AtomicBool>) -> Result<Self> {
-        let device = cpal::default_host()
-            .default_output_device()
-            .context("No default audio output device")?;
+    pub fn open(buffer_ms: u32, volume: Arc<AtomicU32>, device: &Device) -> Result<Self> {
         let supported = device
             .default_output_config()
             .context("Could not open default audio output")?;
@@ -42,15 +39,7 @@ impl Playback {
 
         macro_rules! build {
             ($sample:ty) => {
-                build_stream::<$sample>(
-                    &device,
-                    &config,
-                    consumer,
-                    target,
-                    volume,
-                    failed.clone(),
-                    stop,
-                )
+                build_stream::<$sample>(device, &config, consumer, target, volume, failed.clone())
             };
         }
         let stream = match supported.sample_format() {
@@ -96,7 +85,6 @@ fn build_stream<T: SizedSample + FromSample<f32>>(
     target: usize,
     volume: Arc<AtomicU32>,
     failed: Arc<AtomicBool>,
-    stop: Arc<AtomicBool>,
 ) -> Result<Stream> {
     let channels = usize::from(config.channels);
     let mut playing = false;
@@ -129,7 +117,6 @@ fn build_stream<T: SizedSample + FromSample<f32>>(
         move |error| {
             eprintln!("Playback device error: {error}");
             failed.store(true, Ordering::Relaxed);
-            stop.store(true, Ordering::Relaxed);
         },
         None,
     )?)

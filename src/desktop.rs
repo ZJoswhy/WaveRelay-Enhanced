@@ -190,6 +190,7 @@ fn start_relay(
                 server: &server,
                 buffer_ms: settings.buffer_ms,
                 quality: settings.quality,
+                interactive: false,
             };
             let result = run_relay(&adb, options, worker_stop, worker_volume, |_| {
                 let mut state = shared.lock().unwrap();

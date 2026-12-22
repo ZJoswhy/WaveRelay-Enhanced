@@ -4,6 +4,7 @@ mod desktop;
 mod language;
 mod protocol;
 mod relay;
+mod router;
 mod tools;
 
 use std::{
@@ -41,6 +42,7 @@ struct Cli {
 enum Action {
     /// Open the WaveRelay window (also opens when no command is supplied).
     Gui,
+    Salidas,
     /// List Android devices visible to ADB, including unauthorized devices.
     Devices,
     /// Download and verify ADB or the scrcpy Android server.
@@ -129,6 +131,7 @@ fn main() -> Result<()> {
     let tools = Tools::new(cli.adb);
     match cli.command {
         None | Some(Action::Gui) => Ok(desktop::run(tools, cli.lang)?),
+        Some(Action::Salidas) => router::preview(),
         Some(Action::Devices) => {
             let devices = tools
                 .adb()
@@ -174,6 +177,7 @@ fn main() -> Result<()> {
                     server: &server,
                     buffer_ms,
                     quality: Default::default(),
+                    interactive: true,
                 },
                 stop.clone(),
                 Arc::new(AtomicU32::new(volume)),

@@ -306,6 +306,7 @@ impl<'a> Session<'a> {
                     stream,
                     stop,
                     last_read: start,
+                    on_idle: None,
                 };
                 let mut dummy = [0; 1];
                 match reader.read(&mut dummy) {
@@ -366,6 +367,7 @@ pub struct SocketReader<'a> {
     stream: TcpStream,
     stop: &'a AtomicBool,
     last_read: Instant,
+    pub on_idle: Option<Box<dyn FnMut() + 'a>>,
 }
 
 impl Read for SocketReader<'_> {
@@ -381,7 +383,12 @@ impl Read for SocketReader<'_> {
                     if matches!(
                         err.kind(),
                         io::ErrorKind::TimedOut | io::ErrorKind::WouldBlock
-                    ) && self.last_read.elapsed() < TIMEOUT => {}
+                    ) && self.last_read.elapsed() < TIMEOUT =>
+                {
+                    if let Some(tick) = self.on_idle.as_mut() {
+                        tick()
+                    }
+                }
                 Err(err) => return Err(err),
             }
         }
